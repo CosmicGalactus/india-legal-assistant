@@ -1,31 +1,33 @@
-# India Consumer Law Assistant
+# India Legal Assistant
 
-An educational assistant for Indian online shopping complaints with official-source citations and a reproducible retrieval evaluation.
+An India-first legal information assistant. Describe a situation in everyday language or ask a question, and the assistant identifies potentially relevant Indian law, explains what the official sources support, and links to the underlying provisions.
 
-**Status — Planned.** This repository contains the product requirements and implementation backlog. Demo commands and results will be added once they are verified.
-
-## Architecture
-
-A reviewed source manifest feeds a section-aware parser and versioned search index. FastAPI retrieves evidence with exact lookup, keyword search, and optional dense search. The response validator resolves citations from the source index. Streamlit displays the answer and its evidence.
-
-**Planned stack** — Python, FastAPI, SQLite FTS5, sentence-transformers, NumPy, Streamlit, pytest, and GitHub Actions.
+**Status — Planned.** This repository contains the product requirements and implementation backlog.
 
 ## What the first release will demonstrate
 
-The demo will show one supported answer, one clarification, and one abstention. A held-out benchmark will compare keyword, dense, and hybrid retrieval. It will report passage coverage, claim support, outcome errors, and latency.
+- Open-ended question intake without a required topic selection.
+- Verified examples across constitutional rights, consumer disputes, and right to information.
+- Clarifying questions when the state, date, or another fact could change the answer.
+- Section-level citations, source versions, and a clear response when evidence is insufficient.
+- A held-out evaluation showing where retrieval and answers succeed or fail.
 
-The planned demo will include fictional questions about non-delivery, defective goods, and delayed refunds. Offline fixtures will run without model credentials.
+## How it will work
 
-## Scope
+Official sources are reviewed and indexed by provision. The API routes each question to relevant evidence and checks which versions and jurisdictions are supported. The model returns cited claims or a clarification. The backend resolves citation IDs against the reviewed corpus. The interface shows the explanation alongside official excerpts.
 
-This educational prototype will use fictional scenarios and a dated corpus. It will provide general information and links to official sources. Individual legal advice, document uploads, and complaint submission are outside scope.
+**Planned stack** — Python, FastAPI, SQLite FTS5, sentence-transformers, NumPy, Streamlit, pytest, and GitHub Actions.
+
+## Sources and coverage
+
+The Constitution of India is foundational. Central statutes, rules, amendments, and official guidance provide more specific evidence. The corpus starts with three reviewed topic packs and expands through documented source review. The demo uses fictional inputs and provides general information. See the PRD for direct source links and evaluation requirements.
 
 ## Roadmap
 
-1. **Official sources and search baseline**
-2. **Source-cited answers and demo**
-3. **Evaluation and first release**
+1. **General intake and official sources** — Define coverage, verify passages, and establish a search baseline.
+2. **Legal applicability and cited answers** — Add cross-topic routing, context checks, response validation, and the interface.
+3. **Cross-topic evaluation and first release** — Measure answers, publish failures, and make the demo reproducible.
 
 - [Product requirements](docs/PRD.md)
-- [Implementation issues](https://github.com/CosmicGalactus/india-consumer-law-assistant/issues)
-- [Milestones](https://github.com/CosmicGalactus/india-consumer-law-assistant/milestones)
+- [Implementation issues](https://github.com/CosmicGalactus/india-legal-assistant/issues)
+- [Milestones](https://github.com/CosmicGalactus/india-legal-assistant/milestones)
