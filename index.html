@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prepare a question</title>
+<style>
+*{box-sizing:border-box}body{--accent:#733d29;background:#f4f5f2;color:#172225;margin:auto;width:min(92%,900px);font:17px/1.55 system-ui}
+nav,.row,header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+nav{border-bottom:1px solid #bdc7c4;padding:24px 0;font:600 13px monospace;letter-spacing:.06em;text-transform:uppercase}
+a{color:var(--accent)}h1{font-size:clamp(38px,7vw,72px);line-height:1.04;letter-spacing:-.055em;margin:9vh 0 16px}
+p{max-width:64ch;color:#465652}section{margin:36px 0;background:white;padding:clamp(18px,4vw,42px);border:1px solid #ccd4d2;border-radius:14px}
+label{display:grid;gap:6px;font-size:15px;font-weight:600;max-width:100%}button,input,select,textarea{max-width:100%;font:inherit;padding:11px;border-radius:7px;border:1px solid #96a5a1;background:white;color:inherit;accent-color:var(--accent)}
+button{background:var(--accent);color:white;cursor:pointer;padding-inline:19px;border:none}button:hover{filter:brightness(1.15)}
+:focus-visible{outline:3px solid #c57918;outline-offset:3px}article{border-top:1px solid #dbe1df;margin-top:26px;padding-top:18px}
+.row{margin:15px 0;font-variant-numeric:tabular-nums}meter,progress{width:100%;height:15px;accent-color:var(--accent)}strong{color:var(--accent)}b{font-size:clamp(24px,4vw,42px);letter-spacing:-.035em}
+small{display:block;color:#51605e;margin:16px 0 30px}textarea{width:100%;font:15px/1.6 monospace}
+</style>
+<nav>Intake prototype<a href="https://github.com/CosmicGalactus/india-legal-assistant">Repository ↗</a></nav>
+<main><h1>Prepare a question</h1><p>Organize facts for a follow-up conversation. This draft stays in your browser and provides no legal conclusions.</p>
+<section><header><label>Topic<select id="topic"><option>Consumer dispute</option><option>Information request</option><option>Other</option></select></label><label>State or territory<input id="state" maxlength="80"></label><label>Date<input type="date" id="when"></label>
+<label style="width:100%">What happened?<textarea rows="4" id="facts" placeholder="Leave out names, IDs and contact details."></textarea></label><button id="draft">Prepare draft</button><button id="clear">Clear</button></header><article aria-live="polite"></article><small>Nothing is submitted. Legal retrieval and source verification are still planned.</small></section></main>
+<script>
+const result = document.querySelector('article')
+const field = id => document.getElementById(id)
+
+result.style.whiteSpace = 'pre-wrap'
+result.style.overflowWrap = 'anywhere'
+field('draft').onclick = () => {
+ const facts = field('facts').value.trim()
+ const followup = ['What did you buy and how did the seller respond?', 'Which public body did you contact and what did you request?', 'What outcome are you seeking?'][field('topic').selectedIndex]
+ result.textContent = facts ? [field('topic').value,field('state').value.trim() || 'Location unknown',field('when').value || 'Date unknown',facts,followup].join('\n\n') : 'Describe the situation first.'
+}
+field('clear').onclick = () => {
+ for (const id of ['state','when','facts']) field(id).value=''
+ field('topic').selectedIndex=0
+ result.textContent=''
+}
+
+</script></html>

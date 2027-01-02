@@ -1,5 +1,7 @@
 # India Legal Assistant
 
+[**Open the interactive intake prototype**](index.html) · Download the HTML file and open it in a browser. Organize facts for a follow-up conversation. This draft stays in your browser and provides no legal conclusions.
+
 An India-first legal information assistant. Describe a situation in everyday language or ask a question, and the assistant identifies potentially relevant Indian law, explains what the official sources support, and links to the underlying provisions.
 
 **Status — Planned.** This repository contains the product requirements and implementation backlog.
