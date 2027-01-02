@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prepare a question</title>
+<title>India legal sources</title>
 <style>
 *{box-sizing:border-box}body{--accent:#733d29;background:#f4f5f2;color:#172225;margin:auto;width:min(92%,900px);font:17px/1.55 system-ui}
 nav,.row,header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -13,25 +13,51 @@ button{background:var(--accent);color:white;cursor:pointer;padding-inline:19px;b
 .row{margin:15px 0;font-variant-numeric:tabular-nums}meter,progress{width:100%;height:15px;accent-color:var(--accent)}strong{color:var(--accent)}b{font-size:clamp(24px,4vw,42px);letter-spacing:-.035em}
 small{display:block;color:#51605e;margin:16px 0 30px}textarea{width:100%;font:15px/1.6 monospace}
 </style>
-<nav>Intake prototype<a href="https://github.com/CosmicGalactus/india-legal-assistant">Repository ↗</a></nav>
-<main><h1>Prepare a question</h1><p>Organize facts for a follow-up conversation. This draft stays in your browser and provides no legal conclusions.</p>
-<section><header><label>Topic<select id="topic"><option>Consumer dispute</option><option>Information request</option><option>Other</option></select></label><label>State or territory<input id="state" maxlength="80"></label><label>Date<input type="date" id="when"></label>
-<label style="width:100%">What happened?<textarea rows="4" id="facts" placeholder="Leave out names, IDs and contact details."></textarea></label><button id="draft">Prepare draft</button><button id="clear">Clear</button></header><article aria-live="polite"></article><small>Nothing is submitted. Legal retrieval and source verification are still planned.</small></section></main>
+<nav>India · Source finder<a href="https://nalsa.gov.in/about-nalsa/">Legal services ↗</a></nav>
+<main><h1>Find a legal source</h1>
+<p>Explore equality, consumer issues and information requests under Indian law. This tool gives general references. It cannot determine your rights, deadlines or case outcome.</p>
+<section><form><label>What happened?
+<textarea required minlength="3" maxlength="2000" rows="5" placeholder="Leave out names, IDs and contact details."></textarea></label>
+<small>Processed by this server without saving the question or calling an AI provider. Use fictional examples for testing.</small>
+<button>Look up sources</button> <button type="reset">Clear</button></form>
+<p>Try a sample</p>
+<header id="samples"><button>Equality</button><button>Consumer</button><button>Records</button></header>
+<article aria-live="polite"></article></section></main>
 <script>
-const result = document.querySelector('article')
-const field = id => document.getElementById(id)
-
-result.style.whiteSpace = 'pre-wrap'
-result.style.overflowWrap = 'anywhere'
-field('draft').onclick = () => {
- const facts = field('facts').value.trim()
- const followup = ['What did you buy and how did the seller respond?', 'Which public body did you contact and what did you request?', 'What outcome are you seeking?'][field('topic').selectedIndex]
- result.textContent = facts ? [field('topic').value,field('state').value.trim() || 'Location unknown',field('when').value || 'Date unknown',facts,followup].join('\n\n') : 'Describe the situation first.'
+const form=document.querySelector('form'), input=document.querySelector('textarea'), output=document.querySelector('article')
+let version=0
+const examples=['How does Article 14 apply to a public university?','I bought a faulty laptop for personal use. What should I read?','How can I request public records from a municipal council?']
+form.onreset=()=>{version++;output.replaceChildren()}
+document.querySelectorAll('#samples button').forEach((button,i)=>button.onclick=()=>{form.reset();input.value=examples[i];input.focus()})
+function add(tag,text,parent=output){
+ const el=document.createElement(tag)
+ el.textContent=text
+ parent.append(el)
+ return el
 }
-field('clear').onclick = () => {
- for (const id of ['state','when','facts']) field(id).value=''
- field('topic').selectedIndex=0
- result.textContent=''
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const ticket=++version
+ output.textContent='Looking up sources…'
+ try{
+  const res=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:input.value})})
+  const data=await res.json()
+  if(ticket!==version)return
+  output.replaceChildren()
+  if(!res.ok){add('p','Check the question and enter at least three characters.');return}
+  if(data.follow_up)add('strong',data.follow_up+' Add this detail and search again.')
+  if(data.outcome==='insufficient_evidence')add('strong',data.reason_code==='urgent_help'?'Seek qualified help promptly. If you are in immediate danger, contact local emergency services.':'This question is outside the reviewed material. State rules, historical versions and individual remedies require further review.')
+  for(const claim of data.claims){
+   add('h2',claim.title)
+   add('p',claim.summary)
+   add('p',claim.limit)
+   const detail=add('details','')
+   add('summary','Source excerpt · '+claim.kind,detail)
+   add('blockquote',claim.excerpt,detail)
+   add('a','Read the official text ↗').href=claim.url
+  }
+  add('small','Reference set '+data.corpus_snapshot+' · Check current amendments and applicability with a qualified professional.')
+  add('a','National Legal Services Authority ↗').href=data.help_url
+ }catch{if(ticket===version)output.textContent='The lookup service is unavailable. Check the server and try again.'}
 }
-
 </script></html>
